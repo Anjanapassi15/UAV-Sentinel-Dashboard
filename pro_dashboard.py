@@ -23,22 +23,49 @@ st.markdown("""
     background-color: rgba(10,15,25,0.95);
     border-right: 1px solid #00fbff;
 }
+
+/* FIX 1: White box text made Dark/Black for visibility */
 div[data-testid="stFileUploader"] section {
     background-color: #ffffff !important;
     border-radius: 10px;
     padding: 20px !important;
+    transition: all 0.3s ease; 
 }
+
+/* CURSOR HIGHLIGHT: Uploader Box */
+div[data-testid="stFileUploader"] section:hover {
+    border: 2px solid #00fbff !important;
+    box-shadow: 0 0 15px rgba(0, 251, 255, 0.4);
+}
+
 div[data-testid="stFileUploader"] section [data-testid="stMarkdownContainer"] p, 
 div[data-testid="stFileUploader"] section span,
 div[data-testid="stFileUploader"] section small {
     color: #000000 !important;
-    font-weight: 700 !important;
+    font-weight: 800 !important;
+    opacity: 1 !important;
 }
 div[data-testid="stFileUploader"] button {
     color: #000000 !important;
     border: 2px solid #000000 !important;
     font-weight: 800 !important;
 }
+
+/* FIX 2: Tester Tools Button styling - SOLID WHITE & HIGHLIGHT */
+div.stButton > button {
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    background-color: rgba(0, 251, 255, 0.15) !important;
+    border: 1px solid #00fbff !important;
+    transition: all 0.3s ease;
+}
+
+div.stButton > button:hover {
+    background-color: #00fbff !important;
+    color: #000000 !important;
+    box-shadow: 0 0 20px #00fbff;
+}
+
 [data-testid="stSidebar"] .stMarkdown p, [data-testid="stSidebar"] label {
     color: #ffffff !important;
 }
@@ -46,12 +73,20 @@ div[data-testid="stFileUploader"] button {
     color: #ffffff !important;
     font-weight: 500;
 }
+
+/* CURSOR HIGHLIGHT: Metric Cards */
 div[data-testid="stMetric"] {
     background: rgba(20,30,50,0.9);
     border: 1px solid #00fbff;
     border-radius: 14px;
     padding: 14px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
+div[data-testid="stMetric"]:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0 15px #00fbff;
+}
+
 div[data-testid="stMetricValue"] > div {
     color: #ffffff !important;
     font-size: 28px !important;
@@ -74,36 +109,46 @@ hr { border-top: 1px solid rgba(255,255,255,0.2); }
 # ===================== DATA PROCESSING =====================
 @st.cache_data
 def analyze_telemetry(file):
-    df = pd.read_csv(file)
     # Always write comments in English
-    # Calculating altitude differences for flight phase classification
+    df = pd.read_csv(file)
     df['Alt_Diff'] = df['Alt'].diff().fillna(0)
-
     def flight_phase(row):
         if row['Alt'] < 1.5: return "Ground/Taxi"
         elif row['Alt_Diff'] > 0.4: return "Climb"
         elif row['Alt_Diff'] < -0.4: return "Descent"
         else: return "Cruise"
-
     df['Phase'] = df.apply(flight_phase, axis=1)
     df['Vibe_RMS'] = np.sqrt(df['VibeX']**2 + df['VibeY']**2 + df['VibeZ']**2)
     return df
 
-# ===================== SIDEBAR & FILE HANDLING =====================
+# ===================== SIDEBAR =====================
 with st.sidebar:
     st.markdown("## 🛰️ Command Center")
     uploaded_file = st.file_uploader("Upload UAV Telemetry (CSV)", type=["csv"])
+    
+    st.markdown("---")
+    st.markdown("### 🛠️ Tester Tools")
+    load_sample = st.button("🚀 Load Sample Data")
+    
     st.markdown("---")
     vibe_limit = st.slider("Vibration Threshold (RMS)", 5, 100, 30)
     volt_limit = st.slider("Minimum Safe Voltage (V)", 10.0, 25.0, 16.0)
 
-# FIXED: Deployment-friendly file handling
+# ===================== DATA INITIALIZATION =====================
+df = None
+
 if uploaded_file is not None:
     df = analyze_telemetry(uploaded_file)
-else:
-    st.markdown("<h1 style='text-align:center; color:#00fbff;'>🛸 UAV SENTINEL</h1>", unsafe_allow_html=True)
-    st.info("👋 Welcome! Please upload a UAV Telemetry CSV file from the sidebar to begin analysis.")
-    st.stop()
+elif load_sample:
+    sample_data = {
+        'Lat': [28.61, 28.614, 28.615, 28.616], 'Lng': [77.20, 77.21, 77.22, 77.23],
+        'Alt': [0.0, 50.5, 120.2, 0.0], 'Volt': [24.8, 22.5, 14.8, 14.2],
+        'VibeX': [1.0, 5.2, 65.8, 2.1], 'VibeY': [0.9, 4.8, 55.2, 1.8], 'VibeZ': [1.1, 6.1, 78.4, 2.4]
+    }
+    df = pd.DataFrame(sample_data)
+    df['Alt_Diff'] = df['Alt'].diff().fillna(0)
+    df['Phase'] = ["Ground/Taxi", "Climb", "Cruise", "Descent"]
+    df['Vibe_RMS'] = np.sqrt(df['VibeX']**2 + df['VibeY']**2 + df['VibeZ']**2)
 
 # ===================== HEADER =====================
 st.markdown("<h1 style='text-align:center; color:#00fbff; text-shadow:0 0 12px #00fbff;'>🛸 UAV SENTINEL — ENGINEERING DIAGNOSTIC HUB</h1>", unsafe_allow_html=True)
@@ -112,55 +157,70 @@ st.markdown("<h1 style='text-align:center; color:#00fbff; text-shadow:0 0 12px #
 st.markdown("""
 <div style="background:rgba(0,251,255,0.08); border:1px solid #00fbff; padding:18px; border-radius:14px; margin-bottom:20px;">
 <h3 style="color:#00fbff; margin:0;">Mission Overview</h3>
-<p style="margin:5px 0 0 0;">Post-flight engineering analysis of propulsion stress and power system integrity.</p>
+<p style="margin:5px 0 0 0;">Post-flight engineering analysis of propulsion stress and flight envelope stability.</p>
 </div>
 """, unsafe_allow_html=True)
 
-# ===================== KPI CLUSTER =====================
-st.markdown("### 📊 Mission Health Indicators")
-c1, c2, c3, c4 = st.columns(4)
-with c1: st.metric("Telemetry Points", len(df))
-with c2: st.metric("Peak Altitude", f"{round(df['Alt'].max(), 1)} m")
-with c3: st.metric("Mean Vibration", round(df['Vibe_RMS'].mean(), 2))
-with c4:
-    status = "OPTIMAL" if df['Vibe_RMS'].mean() < vibe_limit else "DEGRADED"
-    st.metric("Overall Health", status)
+# ===================== KPI & GRAPHS SECTION =====================
+if df is not None:
+    scrub = st.select_slider("Mission Playback Window", options=list(range(len(df))), value=(0, len(df)-1))
+    m_df = df.iloc[scrub[0]:scrub[1]+1]
 
-st.markdown("---")
+    st.markdown("### 📊 Mission Health Indicators")
+    c1, c2, c3, c4 = st.columns(4)
+    with c1: st.metric("Telemetry Points", len(m_df))
+    with c2: st.metric("Peak Altitude", f"{round(m_df['Alt'].max(), 1)} m")
+    with c3: st.metric("Mean Vibration", round(m_df['Vibe_RMS'].mean(), 2))
+    with c4:
+        status = "OPTIMAL" if m_df['Vibe_RMS'].mean() < vibe_limit else "DEGRADED"
+        st.metric("Overall Health", status)
 
-# ===================== MAP + REPORT =====================
-col_map, col_rep = st.columns([2,1])
+    st.markdown("---")
+    
+    col_map, col_rep = st.columns([2,1])
+    with col_map:
+        st.subheader("🌐 Spatial Flight Trajectory")
+        fig = px.scatter_3d(m_df, x="Lat", y="Lng", z="Alt", color="Phase", template="plotly_dark",
+                             color_discrete_map={"Climb": "#00ff00", "Cruise": "#00fbff", "Descent": "#ffaa00", "Ground/Taxi": "#888888"})
+        
+        # FIX: Legend text color made WHITE for visibility
+        fig.update_layout(
+            legend_font_color="white",
+            margin=dict(l=0,r=0,b=0,t=0), 
+            paper_bgcolor='rgba(0,0,0,0)'
+        )
+        st.plotly_chart(fig, use_container_width=True)
 
-with col_map:
-    st.subheader("🌐 Spatial Flight Trajectory")
-    fig = px.scatter_3d(df, x="Lat", y="Lng", z="Alt", color="Phase", template="plotly_dark",
-                         color_discrete_map={"Climb": "#00ff00", "Cruise": "#00fbff", "Descent": "#ffaa00", "Ground/Taxi": "#888888"})
-    fig.update_layout(legend=dict(font=dict(color="white")), margin=dict(l=0,r=0,b=0,t=0), paper_bgcolor='rgba(0,0,0,0)')
-    st.plotly_chart(fig, use_container_width=True)
+    with col_rep:
+        st.subheader("⚙️ Health Report")
+        st.markdown('<div class="report-card">', unsafe_allow_html=True)
+        peak_v = m_df["Vibe_RMS"].max()
+        min_v = m_df["Volt"].min()
+        st.markdown(f"• **Resonance Peak:** {round(peak_v,2)} RMS.")
+        st.markdown(f"• **Voltage Floor:** {min_v} V.")
+        st.markdown("<hr>", unsafe_allow_html=True)
+        if peak_v > vibe_limit: st.error("**Mechanical Alert:** High resonance.")
+        if min_v < volt_limit: st.warning(f"**Power Alert:** Voltage below {volt_limit}V.")
+        if peak_v <= vibe_limit and min_v >= volt_limit: st.success("✅ Systems Nominal.")
+        st.markdown('</div>', unsafe_allow_html=True)
 
-with col_rep:
-    st.subheader("⚙️ Engineering Health Report")
-    st.markdown('<div class="report-card">', unsafe_allow_html=True)
-    peak_v = df["Vibe_RMS"].max()
-    min_v = df["Volt"].min()
-    st.markdown(f"• **Resonance Peak:** {round(peak_v,2)} RMS.")
-    st.markdown(f"• **Voltage Floor:** {min_v} V.")
-    st.markdown("<hr>", unsafe_allow_html=True)
-    if peak_v > vibe_limit: st.error("⚠️ Mechanical Alert: High resonance.")
-    if min_v < volt_limit: st.warning(f"⚠️ Power Alert: Low Voltage.")
-    if peak_v <= vibe_limit and min_v >= volt_limit: st.success("✅ Systems Nominal.")
-    st.markdown('</div>', unsafe_allow_html=True)
+    st.markdown("### 📈 Telemetry Signal Analysis")
+    t1, t2 = st.tabs(["Battery Voltage", "Vibration Envelope"])
+    with t1:
+        st.plotly_chart(px.line(m_df, y="Volt", template="plotly_dark").update_traces(line_color="#00fbff"), use_container_width=True)
+    with t2:
+        st.plotly_chart(px.area(m_df, y="Vibe_RMS", template="plotly_dark").update_traces(line_color="#ff4b4b"), use_container_width=True)
 
-# ===================== SIGNAL ANALYSIS =====================
-st.markdown("### 📈 Telemetry Signal Analysis")
-t1, t2 = st.tabs(["Battery Voltage Profile", "Vibration Stress Envelope"])
-with t1:
-    fig_v = px.line(df, y="Volt", template="plotly_dark")
-    fig_v.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)', font=dict(color="white"))
-    st.plotly_chart(fig_v, use_container_width=True)
-with t2:
-    fig_r = px.area(df, y="Vibe_RMS", template="plotly_dark")
-    fig_r.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)', font=dict(color="white"))
-    st.plotly_chart(fig_r, use_container_width=True)
+else:
+    st.info("👋 Welcome! Please upload a CSV file or click 'Load Sample Data' in the sidebar to begin.")
+    st.markdown("### 📊 Mission Health Indicators")
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Telemetry Points", "0")
+    c2.metric("Peak Altitude", "0 m")
+    c3.metric("Mean Vibration", "0")
+    c4.metric("Overall Health", "WAITING")
+    
+    st.markdown("---")
+    st.warning("Upload telemetry data to visualize the flight trajectory and engineering reports.")
 
 st.markdown("<p style='text-align:center; opacity:0.6; font-size:14px; margin-top:30px;'>UAV Sentinel • Internal Build v6.0</p>", unsafe_allow_html=True)
