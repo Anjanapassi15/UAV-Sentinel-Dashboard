@@ -185,6 +185,34 @@ st.markdown("""
     color: #f0f0f0; 
 } 
 
+/* 1. TABLE ENHANCEMENT: Cyan Borders & Lines for Tables */
+div[data-testid="stTable"] {
+    border: 2px solid #00d4ff !important;
+    border-radius: 8px !important;
+    padding: 10px !important;
+    background: rgba(0, 0, 0, 0.3) !important;
+}
+div[data-testid="stTable"] table {
+    border-collapse: collapse !important;
+    width: 100% !important;
+}
+div[data-testid="stTable"] th, div[data-testid="stTable"] td {
+    border: 1px solid #00d4ff !important;
+    padding: 8px !important;
+    color: #f0f0f0 !important;
+}
+
+/* 2. SELECTBOX FIX: Dark & Bold Text for Visibility */
+div[data-baseweb="select"] div {
+    color: #000000 !important; 
+    font-weight: 800 !important;
+}
+/* Ensure the text inside the dropdown is also dark */
+div[data-baseweb="popover"] li {
+    color: #000000 !important;
+    font-weight: 700 !important;
+}
+
 /* Sidebar Visibility Fix - DARK TEXT for Drag&Drop, Browse, Limits, UAV selection */
 [data-testid="stSidebar"] {
     background-color: #f0f2f6 !important;
