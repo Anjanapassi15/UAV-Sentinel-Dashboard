@@ -202,15 +202,21 @@ div[data-testid="stTable"] th, div[data-testid="stTable"] td {
     color: #f0f0f0 !important;
 }
 
-/* 2. SELECTBOX FIX: Dark & Bold Text for Visibility */
-div[data-baseweb="select"] div {
+/* 2. SELECTBOX FIX: DARK BLACK TEXT for visibility in white boxes */
+div[data-baseweb="select"] * {
     color: #000000 !important; 
     font-weight: 800 !important;
 }
-/* Ensure the text inside the dropdown is also dark */
+/* Popover list items */
 div[data-baseweb="popover"] li {
     color: #000000 !important;
-    font-weight: 700 !important;
+    font-weight: 800 !important;
+}
+
+/* 3. BUTTON TEXT FIX: DARK BLACK TEXT for "GENERATE AUDIT CSV" & "COMMIT" */
+button[data-testid*="stBaseButton"] p {
+    color: #000000 !important;
+    font-weight: 900 !important;
 }
 
 /* Sidebar Visibility Fix - DARK TEXT for Drag&Drop, Browse, Limits, UAV selection */
@@ -506,8 +512,11 @@ if uploaded_file or load_sample:
         c1, c2 = st.columns(2)
         c1.download_button("GENERATE AUDIT CSV", df.to_csv(index=False), "NEXUS_AUDIT.csv", use_container_width=True)
         if c2.button("COMMIT TO FLEET MEMORY", use_container_width=True):
-            save_flight_data(round(health_idx, 1))
+            save_flight_data(health_idx)
             st.success("TELEMETRY PERSISTED TO DATABASE")
 
     except Exception as e:
         st.error(f"SYSTEM CRITICAL ERROR: {e}")
+
+# Footer
+st.markdown("<p style='text-align:center; color:#8b949e; font-size:0.7rem;'>NEXUS SENTINEL v4.2.1 | PROTOCOL: 0xBF82 | BUILT FOR MISSION CRITICAL AUDITS</p>", unsafe_allow_html=True)
