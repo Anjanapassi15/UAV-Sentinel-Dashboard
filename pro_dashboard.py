@@ -95,7 +95,7 @@ def process_bin_file(uploaded_file):
     
     return df
 
-# ===================== UPGRADED EXPLANATION ENGINE (ENGLISH ONLY) =====================
+# ===================== EXPLANATION ENGINE =====================
 EXPLANATIONS = {
     "VIBE_RMS": {
         "title": "Vibration Health (RMS) - Deep Analysis",
@@ -168,7 +168,7 @@ def status_label(value, limit, invert=False):
     if invert: return "FAIL" if value < limit else "OK"
     return "FAIL" if value > limit else "OK"
 
-# ===================== PAGE SETUP & CSS (ENHANCED) =====================
+# ===================== PAGE SETUP & CSS =====================
 st.set_page_config(page_title="NEXUS UAV SENTINEL | ULTIMATE PRO", layout="wide")
 
 st.markdown("""
@@ -314,7 +314,7 @@ if uploaded_file or load_sample:
                 'Cmd_Roll': np.sin(t/10), 'Resp_Roll': np.sin((t-3.5)/10)*0.82 + np.random.normal(0,0.05,1500)
             })
 
-        # English comment: Data cleaning safety
+        # comment: Data cleaning safety
         df_raw = df_raw.fillna(0)
         cols = df_raw.columns
         target_innov = "Innov" if "Innov" in cols else ([c for c in cols if "innov" in c.lower()] + ["Innov"])[0]
@@ -413,7 +413,7 @@ if uploaded_file or load_sample:
         </div>""", unsafe_allow_html=True)
         render_explanation("OVERALL_HEALTH")
 
-        # --- RESTRUCTURED LAYOUT ---
+        # --- LAYOUT ---
         col_main, col_rec = st.columns([1.8, 1.2])
         
         with col_main:
@@ -453,7 +453,7 @@ if uploaded_file or load_sample:
                 st.markdown("<div class='nominal-box'>SYSTEMS NOMINAL: No hardware faults detected. The aircraft is cleared for mission.</div>", unsafe_allow_html=True)
             st.markdown('</div>', unsafe_allow_html=True)
 
-        # --- LOWER SECTION RESTRUCTURED (WITH BOXES) ---
+        # --- LOWER SECTION ---
         st.markdown("---")
         col_score, col_phase = st.columns(2)
         
@@ -525,7 +525,7 @@ if uploaded_file or load_sample:
             render_explanation("PHASE_HEALTH")
             st.markdown('</div>', unsafe_allow_html=True)
 
-        # --- ENGINEER LOGS & FAULT LOCALIZATION (WITH BOXES) ---
+        # --- ENGINEER LOGS & FAULT LOCALIZATION ---
         st.markdown("---")
         col_log, col_fault = st.columns(2)
         with col_log:
@@ -567,3 +567,4 @@ if uploaded_file or load_sample:
         st.error(f"SYSTEM CRITICAL ERROR: {e}")
 
 st.markdown("<p style='text-align:center; color:#8b949e; font-size:0.7rem;'>NEXUS SENTINEL v4.2.1 | PROTOCOL: 0xBF82 | BUILT FOR MISSION CRITICAL AUDITS</p>", unsafe_allow_html=True)
+
