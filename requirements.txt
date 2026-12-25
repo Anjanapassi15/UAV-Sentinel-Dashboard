@@ -4,3 +4,7 @@ plotly
 numpy
 scipy
 pymavlink
+fastapi
+python-multipart
+PyJWT
+sqlalchemy
