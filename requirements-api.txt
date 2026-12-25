@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+python-multipart
+PyJWT
+sqlalchemy
+psycopg2-binary
+pandas
+numpy
+pymavlink
+pytest
+httpx
